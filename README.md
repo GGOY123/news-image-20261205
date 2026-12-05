@@ -1,6 +1,6 @@
 # News Image — 5 December 2026
 
-[![make.fun](https://img.shields.io/badge/make.fun-bounty-blue)](https://make.fun/bounty/news-image-20261205)
+[![make.fun](https://make.fun/badge/news-image-20261205.svg)](https://make.fun/bounty/news-image-20261205)
 
 Entry for the make.fun bounty
 [news-image-20261205](https://make.fun/bounty/news-image-20261205):
@@ -9,10 +9,10 @@ one image that sums up the world news of Saturday 5 December 2026.
 ## What it does
 
 `main.py` copies the front-page image `entry.png` (1024×1024 PNG) to
-`/output/entry.png`. The image is a newspaper front page drawn with
-Pillow by `build_image.py`: a leaflet plane over Havana as the lead,
-with Eisenkot's emergency-government vow, the allies' shadow-fleet
-move, India's rate hike to 6%, and Gaza's flooded tents below.
+`/output/entry.png`. The image is a dense newspaper front page drawn
+with Pillow by `build_image.py`: 36 dated stories across 6
+continents, led by an F-16 down in the Strait of Hormuz, with a
+four-story rail, a twelve-story grid, a sports strip and a ticker.
 
 ## Run it
 
