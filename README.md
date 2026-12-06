@@ -12,9 +12,13 @@ one image that sums up the world news of Saturday 5 December 2026.
 
 `main.py` copies the front-page image `entry.png` (1024×1024 PNG) to
 `/output/entry.png`. The image is a dense newspaper front page drawn
-with Pillow by `build_image.py`: 36 dated stories across 6
+with Pillow by `build_image.py`: 37 dated stories across 6
 continents, led by an F-16 down in the Strait of Hormuz, with a
-four-story rail, a twelve-story grid, a sports strip and a ticker.
+four-story rail, a twelve-story grid with pictograms, a world map
+marking where the day happened, four illustrated scenes, a sports
+strip and a ticker. Refresh build: Saturday-true stories (Fort Hood
+execution, Gambia marble vote, Fujian tunnel fire, Reko Diq raid)
+replace earlier-week items.
 
 ## Run it
 
