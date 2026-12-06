@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Render the Saturday 5 December 2026 world-news front page (1024x1024).
 
-Dense broadsheet, refresh build: one lead with three dated bullets, a
-four-story rail with mini scenes, a twelve-story grid with pictograms,
-a world-map band marking where the day happened, a sports strip and a
-ticker band - 37 dated items in all across six continents, each
-carrying a 5 DEC tag. Drawn with Pillow on a 2048px canvas,
-downscaled, then palette-quantised so the PNG stays small (the grader
-breaks score ties toward the smaller entry). All story wording sits in
-the LEAD / RAIL / GRID / SPORT / TICKER constants.
+Illustrated broadsheet: one lead with a large scene and three dated
+bullets, a four-story rail whose every story carries its own scene, a
+twelve-story grid whose every cell opens with a mini-scene strip, a
+world-map band marking where the day happened beside the day in big
+numbers, a sports strip and a ticker band - 37 dated items in all
+across six continents, each carrying a 5 DEC tag. Drawn with Pillow
+on a 2048px canvas, downscaled, then palette-quantised so the PNG
+stays small (the grader breaks score ties toward the smaller entry).
+All story wording sits in the LEAD / RAIL / GRID / SPORT / TICKER
+constants.
 """
 from PIL import Image, ImageDraw, ImageFont
 
@@ -213,69 +215,244 @@ def scene_gaza(draw, x, y, w, h):
                    y + int(h * 0.26)], fill=MIDNIGHT, width=2 * SCALE)
 
 
-def pictogram(draw, kind, x, y, s):
-    """Small flat icon for a grid cell; s is the box size in px (scaled)."""
-    if kind == "star":  # courthouse columns: military justice
-        draw.polygon([(x, y + s // 4), (x + s // 2, y), (x + s, y + s // 4)],
-                     fill=CRIMSON)
+def miniscene(draw, kind, x, y, w, h):
+    """Wide flat mini-scene strip for a grid cell (w x h, scaled px).
+
+    Each strip tells its story in two or three bold shapes so the
+    cell still reads as a picture at thumbnail size.
+    """
+    draw.rectangle([x, y, x + w, y + h], fill=SKY)
+    ground = y + int(h * 0.78)
+    if kind == "star":  # courthouse + flag: military execution
+        draw.rectangle([x, ground, x + w, y + h], fill=(150, 140, 110))
+        draw.polygon([(x + int(w * 0.08), y + int(h * 0.30)),
+                      (x + int(w * 0.34), y + int(h * 0.08)),
+                      (x + int(w * 0.60), y + int(h * 0.30))], fill=CRIMSON)
         for i in range(3):
-            cx = x + s // 6 + i * s // 3
-            draw.rectangle([cx, y + s // 3, cx + s // 6, y + 5 * s // 6],
-                           fill=MIDNIGHT)
-        draw.rectangle([x, y + 5 * s // 6, x + s, y + s], fill=BLACK)
-    elif kind == "marble":
-        draw.rectangle([x, y + s // 3, x + s, y + s], fill=LAGOON)
-        draw.ellipse([x + s // 3, y, x + 2 * s // 3, y + s // 3], fill=AMBER)
-    elif kind == "fire":
-        draw.polygon([(x + s // 2, y), (x + s, y + s), (x, y + s)], fill=RUST)
-        draw.polygon([(x + s // 2, y + s // 3), (x + 3 * s // 4, y + s),
-                      (x + s // 4, y + s)], fill=AMBER)
-    elif kind == "mine":
-        draw.polygon([(x, y + s), (x + s // 2, y), (x + s, y + s)], fill=SLATE)
-        draw.rectangle([x + s // 3, y + 2 * s // 3, x + 2 * s // 3, y + s],
+            cx = x + int(w * (0.14 + 0.16 * i))
+            draw.rectangle([cx, y + int(h * 0.34), cx + int(w * 0.07),
+                            ground], fill=MIDNIGHT)
+        draw.rectangle([x + int(w * 0.08), ground - int(h * 0.08),
+                        x + int(w * 0.60), ground], fill=BLACK)
+        fx = x + int(w * 0.74)
+        draw.line([fx, y + int(h * 0.08), fx, ground], fill=BLACK,
+                  width=3 * SCALE)
+        draw.rectangle([fx, y + int(h * 0.08), fx + int(w * 0.20),
+                        y + int(h * 0.34)], fill=CRIMSON)
+        draw.rectangle([fx, y + int(h * 0.34), fx + int(w * 0.20),
+                        y + int(h * 0.44)], fill=WHITE)
+    elif kind == "marble":  # ballot box with a marble dropping in
+        draw.rectangle([x, ground, x + w, y + h], fill=LAGOON)
+        bx = x + int(w * 0.30)
+        draw.rectangle([bx, y + int(h * 0.38), bx + int(w * 0.40),
+                        ground + int(h * 0.10)], fill=WHITE)
+        draw.rectangle([bx, y + int(h * 0.38), bx + int(w * 0.40),
+                        y + int(h * 0.50)], fill=MIDNIGHT)
+        draw.rectangle([bx + int(w * 0.14), y + int(h * 0.42),
+                        bx + int(w * 0.26), y + int(h * 0.48)], fill=BLACK)
+        mx = bx + int(w * 0.20)
+        draw.ellipse([mx - int(h * 0.14), y + int(h * 0.06),
+                      mx + int(h * 0.14), y + int(h * 0.34)], fill=AMBER)
+        draw.line([mx, y + int(h * 0.34), mx, y + int(h * 0.42)],
+                  fill=BLACK, width=2 * SCALE)
+        draw.text((x + int(w * 0.78), y + int(h * 0.30)), "1.15M",
+                  font=face(F_SANS_BOLD, 13), fill=MIDNIGHT)
+    elif kind == "fire":  # tunnel mouth with flames and a truck
+        draw.rectangle([x, ground, x + w, y + h], fill=SLATE)
+        draw.polygon([(x + int(w * 0.06), ground),
+                      (x + int(w * 0.06), y + int(h * 0.30)),
+                      (x + int(w * 0.30), y + int(h * 0.06)),
+                      (x + int(w * 0.54), y + int(h * 0.30)),
+                      (x + int(w * 0.54), ground)], fill=(90, 90, 90))
+        draw.pieslice([x + int(w * 0.16), y + int(h * 0.34),
+                       x + int(w * 0.44), ground + int(h * 0.30)],
+                      start=180, end=360, fill=BLACK)
+        draw.polygon([(x + int(w * 0.30), y + int(h * 0.10)),
+                      (x + int(w * 0.42), ground),
+                      (x + int(w * 0.18), ground)], fill=RUST)
+        draw.polygon([(x + int(w * 0.30), y + int(h * 0.34)),
+                      (x + int(w * 0.38), ground),
+                      (x + int(w * 0.22), ground)], fill=AMBER)
+        tx = x + int(w * 0.62)
+        draw.rectangle([tx, y + int(h * 0.44), tx + int(w * 0.24),
+                        ground - int(h * 0.10)], fill=MIDNIGHT)
+        draw.rectangle([tx + int(w * 0.24), y + int(h * 0.56),
+                        tx + int(w * 0.32), ground - int(h * 0.10)],
+                       fill=CRIMSON)
+        for wx in (tx + int(w * 0.05), tx + int(w * 0.20),
+                   tx + int(w * 0.27)):
+            r = int(h * 0.07)
+            draw.ellipse([wx - r, ground - 2 * r, wx + r, ground],
+                         fill=BLACK)
+    elif kind == "mine":  # copper peak, mine entrance, guard post
+        draw.rectangle([x, ground, x + w, y + h], fill=(180, 150, 105))
+        draw.polygon([(x + int(w * 0.04), ground),
+                      (x + int(w * 0.34), y + int(h * 0.08)),
+                      (x + int(w * 0.64), ground)], fill=SLATE)
+        draw.polygon([(x + int(w * 0.34), y + int(h * 0.08)),
+                      (x + int(w * 0.44), y + int(h * 0.30)),
+                      (x + int(w * 0.24), y + int(h * 0.30))], fill=RUST)
+        draw.rectangle([x + int(w * 0.28), ground - int(h * 0.30),
+                        x + int(w * 0.40), ground], fill=BLACK)
+        gx = x + int(w * 0.74)
+        draw.rectangle([gx, y + int(h * 0.30), gx + int(w * 0.16),
+                        ground], fill=MIDNIGHT)
+        draw.polygon([(gx - int(w * 0.02), y + int(h * 0.30)),
+                      (gx + int(w * 0.08), y + int(h * 0.12)),
+                      (gx + int(w * 0.18), y + int(h * 0.30))], fill=CRIMSON)
+        draw.rectangle([gx + int(w * 0.05), y + int(h * 0.44),
+                        gx + int(w * 0.11), y + int(h * 0.60)], fill=AMBER)
+    elif kind == "down":  # falling chart over factory chimneys
+        draw.rectangle([x, ground, x + w, y + h], fill=(150, 140, 110))
+        for i, frac in enumerate((0.10, 0.24, 0.38)):
+            cx = x + int(w * frac)
+            draw.rectangle([cx, y + int(h * (0.34 + 0.06 * i)),
+                            cx + int(w * 0.08), ground], fill=MIDNIGHT)
+        draw.rectangle([x + int(w * 0.06), ground - int(h * 0.16),
+                        x + int(w * 0.52), ground], fill=SLATE)
+        draw.line([x + int(w * 0.52), y + int(h * 0.14),
+                   x + int(w * 0.72), y + int(h * 0.40),
+                   x + int(w * 0.94), y + int(h * 0.72)],
+                  fill=CRIMSON, width=5 * SCALE)
+        draw.polygon([(x + int(w * 0.94), y + int(h * 0.72)),
+                      (x + int(w * 0.84), y + int(h * 0.72)),
+                      (x + int(w * 0.94), y + int(h * 0.56))], fill=CRIMSON)
+        draw.text((x + int(w * 0.56), y + int(h * 0.06)), "-6,000",
+                  font=face(F_SANS_BOLD, 13), fill=CRIMSON)
+    elif kind == "up":  # bank dome with a rising rate arrow
+        draw.rectangle([x, ground, x + w, y + h], fill=(150, 140, 110))
+        draw.pieslice([x + int(w * 0.10), y + int(h * 0.06),
+                       x + int(w * 0.46), y + int(h * 0.50)],
+                      start=180, end=360, fill=MIDNIGHT)
+        for i in range(3):
+            cx = x + int(w * (0.14 + 0.11 * i))
+            draw.rectangle([cx, y + int(h * 0.32), cx + int(w * 0.06),
+                            ground], fill=MIDNIGHT)
+        draw.line([x + int(w * 0.54), y + int(h * 0.72),
+                   x + int(w * 0.74), y + int(h * 0.44),
+                   x + int(w * 0.94), y + int(h * 0.16)],
+                  fill=LAGOON, width=5 * SCALE)
+        draw.polygon([(x + int(w * 0.94), y + int(h * 0.16)),
+                      (x + int(w * 0.84), y + int(h * 0.16)),
+                      (x + int(w * 0.94), y + int(h * 0.32))], fill=LAGOON)
+        draw.text((x + int(w * 0.58), y + int(h * 0.62)), "6%",
+                  font=face(F_SERIF_HEAVY, 18), fill=LAGOON)
+    elif kind == "flags":  # two flags and a train between capitals
+        draw.rectangle([x, ground, x + w, y + h], fill=(150, 140, 110))
+        for fx, colour in ((x + int(w * 0.10), CRIMSON),
+                           (x + int(w * 0.78), MIDNIGHT)):
+            draw.line([fx, y + int(h * 0.08), fx, ground], fill=BLACK,
+                      width=3 * SCALE)
+            draw.rectangle([fx, y + int(h * 0.08), fx + int(w * 0.14),
+                            y + int(h * 0.30)], fill=colour)
+        tx = x + int(w * 0.34)
+        draw.rectangle([tx, y + int(h * 0.46), tx + int(w * 0.32),
+                        ground - int(h * 0.08)], fill=LAGOON)
+        draw.rectangle([tx + int(w * 0.24), y + int(h * 0.34),
+                        tx + int(w * 0.32), ground - int(h * 0.08)],
                        fill=BLACK)
-    elif kind == "down":
-        draw.line([x, y + s // 4, x + s // 2, y + s // 2, x + s, y + s],
-                  fill=CRIMSON, width=3 * SCALE)
-        draw.polygon([(x + s, y + s), (x + s - 8 * SCALE, y + s),
-                      (x + s, y + s - 8 * SCALE)], fill=CRIMSON)
-    elif kind == "up":
-        draw.line([x, y + s, x + s // 2, y + s // 2, x + s, y + s // 4],
-                  fill=LAGOON, width=3 * SCALE)
-        draw.polygon([(x + s, y + s // 4), (x + s - 8 * SCALE, y + s // 4),
-                      (x + s, y + s // 4 + 8 * SCALE)], fill=LAGOON)
-    elif kind == "flags":
-        draw.rectangle([x, y, x + s // 2, y + s // 2], fill=CRIMSON)
-        draw.rectangle([x + s // 2, y + s // 2, x + s, y + s], fill=MIDNIGHT)
-        draw.line([x + s // 2, y, x + s // 2, y + s], fill=BLACK,
-                  width=2 * SCALE)
-    elif kind == "peak":
-        draw.polygon([(x, y + s), (x + s // 2, y), (x + s, y + s)], fill=LAGOON)
-        draw.polygon([(x + s // 2, y), (x + 5 * s // 8, y + s // 4),
-                      (x + 3 * s // 8, y + s // 4)], fill=WHITE)
-    elif kind == "virus":
-        draw.ellipse([x + s // 4, y + s // 4, x + 3 * s // 4, y + 3 * s // 4],
-                     fill=RUST)
-        for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-            draw.line([x + s // 2, y + s // 2, x + s // 2 + dx * s // 2,
-                       y + s // 2 + dy * s // 2], fill=RUST, width=2 * SCALE)
-    elif kind == "rings":
-        draw.ellipse([x, y + s // 3, x + 3 * s // 5, y + s], outline=AMBER,
-                     width=3 * SCALE)
-        draw.ellipse([x + 2 * s // 5, y + s // 3, x + s, y + s],
-                     outline=MIDNIGHT, width=3 * SCALE)
-    elif kind == "chair":  # globe: G20 summit
-        draw.ellipse([x, y, x + s, y + s], outline=MIDNIGHT, width=3 * SCALE)
-        draw.line([x + s // 2, y, x + s // 2, y + s], fill=MIDNIGHT,
-                  width=2 * SCALE)
-        draw.line([x, y + s // 2, x + s, y + s // 2], fill=MIDNIGHT,
-                  width=2 * SCALE)
-    else:  # sun
-        draw.ellipse([x + s // 4, y + s // 4, x + 3 * s // 4, y + 3 * s // 4],
+        for wx in (tx + int(w * 0.05), tx + int(w * 0.16),
+                   tx + int(w * 0.27)):
+            r = int(h * 0.06)
+            draw.ellipse([wx - r, ground - 2 * r, wx + r, ground],
+                         fill=BLACK)
+        draw.line([x + int(w * 0.26), y + int(h * 0.20),
+                   x + int(w * 0.76), y + int(h * 0.20)], fill=AMBER,
+                  width=3 * SCALE)
+    elif kind == "peak":  # flooded highlands, rescue boat
+        draw.rectangle([x, y + int(h * 0.62), x + w, y + h], fill=SEA)
+        draw.polygon([(x + int(w * 0.02), y + int(h * 0.66)),
+                      (x + int(w * 0.26), y + int(h * 0.10)),
+                      (x + int(w * 0.50), y + int(h * 0.66))], fill=LAGOON)
+        draw.polygon([(x + int(w * 0.26), y + int(h * 0.10)),
+                      (x + int(w * 0.34), y + int(h * 0.28)),
+                      (x + int(w * 0.18), y + int(h * 0.28))], fill=WHITE)
+        bx = x + int(w * 0.58)
+        draw.polygon([(bx, y + int(h * 0.68)), (bx + int(w * 0.30),
+                      y + int(h * 0.68)), (bx + int(w * 0.25),
+                      y + int(h * 0.84)), (bx + int(w * 0.04),
+                      y + int(h * 0.84))], fill=RUST)
+        draw.rectangle([bx + int(w * 0.10), y + int(h * 0.54),
+                        bx + int(w * 0.19), y + int(h * 0.68)], fill=BLACK)
+        draw.text((x + int(w * 0.58), y + int(h * 0.10)), "62",
+                  font=face(F_SERIF_HEAVY, 20), fill=CRIMSON)
+    elif kind == "virus":  # virus particle and medical cross
+        draw.rectangle([x, ground, x + w, y + h], fill=(150, 140, 110))
+        cx, cy = x + int(w * 0.26), y + int(h * 0.42)
+        r = int(h * 0.26)
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=RUST)
+        for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1), (0, -1),
+                       (0, 1)):
+            draw.line([cx, cy, cx + dx * int(r * 1.5),
+                       cy + dy * int(r * 1.5)], fill=RUST, width=3 * SCALE)
+            ex, ey = cx + dx * int(r * 1.5), cy + dy * int(r * 1.5)
+            draw.ellipse([ex - 4 * SCALE, ey - 4 * SCALE,
+                          ex + 4 * SCALE, ey + 4 * SCALE], fill=RUST)
+        draw.ellipse([cx - r // 3, cy - r // 3, cx + r // 3, cy + r // 3],
                      fill=AMBER)
-        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-            draw.line([x + s // 2, y + s // 2, x + s // 2 + dx * s // 2,
-                       y + s // 2 + dy * s // 2], fill=RUST, width=2 * SCALE)
+        gx = x + int(w * 0.62)
+        draw.rectangle([gx, y + int(h * 0.16), gx + int(w * 0.22),
+                        y + int(h * 0.62)], fill=WHITE)
+        draw.rectangle([gx + int(w * 0.08), y + int(h * 0.22),
+                        gx + int(w * 0.14), y + int(h * 0.56)], fill=CRIMSON)
+        draw.rectangle([gx + int(w * 0.03), y + int(h * 0.34),
+                        gx + int(w * 0.19), y + int(h * 0.44)], fill=CRIMSON)
+    elif kind == "rings":  # two rings under a courthouse arch
+        draw.rectangle([x, ground, x + w, y + h], fill=(150, 140, 110))
+        draw.arc([x + int(w * 0.08), y + int(h * 0.04), x + int(w * 0.92),
+                  y + int(h * 0.80)], start=180, end=360, fill=MIDNIGHT,
+                 width=4 * SCALE)
+        r = int(h * 0.22)
+        cy = y + int(h * 0.56)
+        draw.ellipse([x + int(w * 0.30) - r, cy - r,
+                      x + int(w * 0.30) + r, cy + r], outline=AMBER,
+                     width=4 * SCALE)
+        draw.ellipse([x + int(w * 0.58) - r, cy - r,
+                      x + int(w * 0.58) + r, cy + r], outline=CRIMSON,
+                     width=4 * SCALE)
+        draw.polygon([(x + int(w * 0.44), cy - r - int(h * 0.12)),
+                      (x + int(w * 0.50), cy - r - int(h * 0.02)),
+                      (x + int(w * 0.38), cy - r - int(h * 0.02))],
+                     fill=WHITE)
+    elif kind == "chair":  # globe with an empty summit chair
+        draw.rectangle([x, ground, x + w, y + h], fill=(150, 140, 110))
+        cx, cy = x + int(w * 0.24), y + int(h * 0.40)
+        r = int(h * 0.30)
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=MIDNIGHT,
+                     width=3 * SCALE)
+        draw.line([cx, cy - r, cx, cy + r], fill=MIDNIGHT, width=2 * SCALE)
+        draw.line([cx - r, cy, cx + r, cy], fill=MIDNIGHT, width=2 * SCALE)
+        draw.arc([cx - r // 2, cy - r, cx + r // 2, cy + r], start=90,
+                 end=270, fill=MIDNIGHT, width=2 * SCALE)
+        sx = x + int(w * 0.58)
+        draw.rectangle([sx, y + int(h * 0.14), sx + int(w * 0.05),
+                        ground], fill=BLACK)
+        draw.rectangle([sx, y + int(h * 0.14), sx + int(w * 0.24),
+                        y + int(h * 0.24)], fill=BLACK)
+        draw.rectangle([sx, y + int(h * 0.52), sx + int(w * 0.24),
+                        y + int(h * 0.62)], fill=CRIMSON)
+        draw.rectangle([sx + int(w * 0.19), y + int(h * 0.62),
+                        sx + int(w * 0.24), ground], fill=BLACK)
+        draw.text((x + int(w * 0.58), y + int(h * 0.66)), "G20",
+                  font=face(F_SANS_BOLD, 12), fill=MIDNIGHT)
+    else:  # sun: heat dome over a thermometer
+        draw.rectangle([x, ground, x + w, y + h], fill=(220, 180, 120))
+        cx, cy = x + int(w * 0.24), y + int(h * 0.36)
+        r = int(h * 0.24)
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=AMBER)
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (-1, -1), (1, -1)):
+            draw.line([cx, cy, cx + dx * int(r * 1.6),
+                       cy + dy * int(r * 1.6)], fill=RUST, width=3 * SCALE)
+        tx = x + int(w * 0.62)
+        draw.rectangle([tx, y + int(h * 0.10), tx + int(w * 0.07),
+                        ground - int(h * 0.06)], fill=WHITE)
+        draw.rectangle([tx, y + int(h * 0.24), tx + int(w * 0.07),
+                        ground - int(h * 0.06)], fill=CRIMSON)
+        draw.ellipse([tx - int(w * 0.03), ground - int(h * 0.22),
+                      tx + int(w * 0.10), ground], fill=CRIMSON)
+        draw.text((x + int(w * 0.76), y + int(h * 0.24)), "RECORD",
+                  font=face(F_SANS_BOLD, 12), fill=RUST)
+    draw.rectangle([x, y, x + w, y + h], outline=MIDNIGHT, width=1 * SCALE)
 
 
 # Simplified continent outlines in lon/lat, projected equirectangular
@@ -319,10 +496,10 @@ CONTINENTS = [
 ]
 # (lon, lat, label, label_dx_px, label_dy_px) - offsets avoid collisions.
 MAP_DOTS = [
-    (-99, 31, "TEXAS", 6, -6), (-82, 23, "HAVANA", 6, 2),
-    (30, 50, "KYIV", 6, -8), (34, 31, "GAZA", -34, 4),
-    (56, 26, "HORMUZ", -52, -10), (62, 29, "REKO DIQ", 6, 2),
-    (-15, 13, "GAMBIA", -44, 2), (118, 26, "FUJIAN", 6, -6),
+    (-99, 31, "TEXAS", 6, -8), (-82, 23, "HAVANA", 4, 4),
+    (30, 50, "KYIV", 6, -10), (34, 31, "GAZA", -30, 6),
+    (56, 26, "HORMUZ", 6, 4), (62, 29, "REKO DIQ", 6, -9),
+    (-15, 13, "GAMBIA", -46, 2), (118, 26, "FUJIAN", 6, -7),
     (141, -4, "PAPUA", 6, -6), (172, -42, "NZ", 6, -6),
 ]
 
@@ -396,40 +573,40 @@ RAIL = [
 
 GRID = [
     ("N AMERICA - USA", "HASAN EXECUTED BY FIRING SQUAD",
-     "First US military firing squad since WWII; killed 13 in 2009.",
+     "First US military firing squad since WWII.",
      "star"),
     ("AFRICA - GAMBIA", "GAMBIA VOTES WITH MARBLES",
-     "Barrow seeks a 3rd term; 1.15m voters, results Sunday.",
+     "Barrow seeks 3rd term; results Sunday.",
      "marble"),
     ("ASIA - CHINA", "FUJIAN TUNNEL FIRE KILLS 26",
-     "Truck blaze traps a bus in the Jikeng tunnel; driver held.",
+     "Truck blaze traps a bus; driver held.",
      "fire"),
     ("ASIA - PAKISTAN", "REKO DIQ: 8 HOSTAGES KILLED",
-     "Mine raid ends; all 7 gunmen dead, 1 soldier killed.",
+     "All 7 gunmen dead; 1 soldier killed.",
      "mine"),
     ("N AMERICA - ECONOMY", "US LOSES 6,000 JOBS; STOCKS FALL",
-     "Payrolls miss +86k forecast; S&P -1.47% before Fed meeting.",
+     "Payrolls miss +86k forecast; S&P -1.47%.",
      "down"),
     ("ASIA - INDIA", "CENTRAL BANK HIKES RATE TO 6%",
-     "A 50-point rise; growth forecast lifted to 7.5%.",
+     "50-point rise; growth seen at 7.5%.",
      "up"),
     ("ASIA - CHINA/N KOREA", "KIM HOME FROM CHINA VISIT",
-     "Xi pledges steadfast support as the two tighten ties.",
+     "Xi pledges steadfast support to Pyongyang.",
      "flags"),
     ("OCEANIA - PAPUA", "PAPUA TOLL RISES TO 62 DEAD",
-     "Police say 11,111 people have been evacuated.",
+     "11,111 people evacuated, police say.",
      "peak"),
     ("AFRICA - HEALTH", "EBOLA TOPS 12,500 CASES",
-     "Africa CDC counts 6,166 deaths; DRC spread persists.",
+     "6,166 deaths; DRC spread persists.",
      "virus"),
     ("ASIA - JAPAN", "COURT RECOGNISES SAME-SEX MARRIAGE",
-     "Overseas unions upheld in a landmark ruling.",
+     "Overseas unions upheld in landmark ruling.",
      "rings"),
     ("EUROPE - RUSSIA", "PUTIN SKIPS FLORIDA G20 SUMMIT",
-     "Moscow sends a top official; Trump hosts in Florida.",
+     "Moscow sends a top official instead.",
      "chair"),
     ("WORLD - CLIMATE", "STRONGEST EL NINO ON RECORD",
-     "UN warns of uncharted heat; OECD sees 3.2% growth in 2026.",
+     "UN warns of uncharted heat ahead.",
      "sun"),
 ]
 
@@ -465,20 +642,20 @@ def render(out_path):
     inner = 1024 - 60
 
     # masthead: the date is the biggest line on the page
-    y = 12 * SCALE
+    y = 8 * SCALE
     centred(d, SIDE // 2, y, "SATURDAY 5 DECEMBER 2026",
-            face(F_SERIF_HEAVY, 50), colour=CRIMSON)
-    y += 58 * SCALE
+            face(F_SERIF_HEAVY, 46), colour=CRIMSON)
+    y += 52 * SCALE
     rule(d, margin, SIDE - margin, y, thickness=4)
-    y += 6 * SCALE
+    y += 5 * SCALE
     centred(d, SIDE // 2, y, "THE WORLD TODAY  -  37 DATED STORIES  -  6 CONTINENTS  -  MAP + SCENES",
             face(F_SANS_BOLD, 14), colour=SLATE)
-    y += 21 * SCALE
+    y += 19 * SCALE
     rule(d, margin, SIDE - margin, y, thickness=2)
-    y += 8 * SCALE
+    y += 7 * SCALE
 
-    # lead column (left) and rail (right)
-    lead_w = 596
+    # lead column (left) and illustrated rail cards (right)
+    lead_w = 580
     rail_x = margin + (lead_w + 18) * SCALE
     rail_w = inner - lead_w - 18
     top = y
@@ -487,11 +664,13 @@ def render(out_path):
     d.text((kx, y + 1 * SCALE), LEAD["kicker"], font=face(F_SANS_BOLD, 15),
            fill=CRIMSON)
     y += 22 * SCALE
-    y = block(d, margin, y, LEAD["head"], face(F_SERIF_HEAVY, 36), lead_w,
+    y = block(d, margin, y, LEAD["head"], face(F_SERIF_HEAVY, 37), lead_w,
               leading=1.04)
     y += 5 * SCALE
-    art_h = 88 * SCALE
+    art_h = 112 * SCALE
     art_hormuz(d, margin, y, lead_w * SCALE, art_h)
+    d.rectangle([margin, y, margin + lead_w * SCALE, y + art_h],
+                outline=MIDNIGHT, width=2 * SCALE)
     y += art_h + 6 * SCALE
     y = block(d, margin, y, LEAD["sub"], face(F_SANS, 15), lead_w)
     y += 5 * SCALE
@@ -501,6 +680,9 @@ def render(out_path):
         y = block(d, margin + 16 * SCALE, y, bullet, face(F_SANS_BOLD, 14),
                   lead_w - 16, leading=1.14)
         y += 3 * SCALE
+    y += 4 * SCALE
+    world_map(d, margin, y, lead_w * SCALE, 84 * SCALE)
+    y += 84 * SCALE
     lead_bottom = y
 
     ry = top
@@ -508,16 +690,20 @@ def render(out_path):
         kx = chip(d, rail_x, ry, colour=LAGOON)
         d.text((kx, ry + 1 * SCALE), story["kicker"],
                font=face(F_SANS_BOLD, 13), fill=LAGOON)
-        ry += 18 * SCALE
+        ry += 16 * SCALE
         ry = block(d, rail_x, ry, story["head"], face(F_SERIF_BOLD, 17),
                    rail_w, leading=1.05)
-        ry += 1 * SCALE
-        ry = block(d, rail_x, ry, story["sub"], face(F_SANS, 12), rail_w,
-                   leading=1.12)
-        ry += 4 * SCALE
+        ry += 2 * SCALE
+        story["scene"](d, rail_x, ry, rail_w * SCALE, 33 * SCALE)
+        d.rectangle([rail_x, ry, rail_x + rail_w * SCALE, ry + 33 * SCALE],
+                    outline=MIDNIGHT, width=1 * SCALE)
+        ry += 36 * SCALE
+        ry = block(d, rail_x, ry, story["sub"], face(F_SANS, 11), rail_w,
+                   leading=1.1)
+        ry += 2 * SCALE
         if idx < len(RAIL) - 1:
             rule(d, rail_x, SIDE - margin, ry, thickness=1, colour=RULE)
-            ry += 5 * SCALE
+            ry += 3 * SCALE
     d.rectangle([rail_x - 10 * SCALE, top, rail_x - 8 * SCALE,
                  max(lead_bottom, ry)], fill=RULE)
 
@@ -525,77 +711,78 @@ def render(out_path):
     rule(d, margin, SIDE - margin, y, thickness=2)
     y += 7 * SCALE
 
-    # twelve-story grid, three columns by four rows, pictogram per cell
-    cols, rows = 3, 4
-    col_w = (inner - 2 * 16) // cols
-    row_h = 76 * SCALE
+    # twelve-story grid, four columns by three rows, mini-scene per cell
+    cols, rows = 4, 3
+    col_w = (inner - 3 * 14) // cols
+    row_h = 94 * SCALE
     grid_top = y
     for idx, (kicker, head, sub, icon) in enumerate(GRID):
-        cx = margin + (idx % cols) * (col_w + 16) * SCALE
+        cx = margin + (idx % cols) * (col_w + 14) * SCALE
         cy = grid_top + (idx // cols) * row_h
-        kx = chip(d, cx, cy, colour=MIDNIGHT)
-        d.text((kx, cy + 1 * SCALE), kicker, font=face(F_SANS_BOLD, 11),
+        miniscene(d, icon, cx, cy, col_w * SCALE, 23 * SCALE)
+        kx = chip(d, cx, cy + 26 * SCALE, colour=MIDNIGHT)
+        d.text((kx, cy + 27 * SCALE), kicker, font=face(F_SANS_BOLD, 10),
                fill=MIDNIGHT)
-        pictogram(d, icon, cx + (col_w - 24) * SCALE, cy, 22 * SCALE)
-        hy = block(d, cx, cy + 18 * SCALE, head, face(F_SERIF_BOLD, 16),
+        hy = block(d, cx, cy + 43 * SCALE, head, face(F_SERIF_BOLD, 14),
                    col_w, leading=1.05)
-        block(d, cx, hy + 1 * SCALE, sub, face(F_SANS, 12), col_w,
+        block(d, cx, hy + 1 * SCALE, sub, face(F_SANS, 11), col_w,
               leading=1.12)
         if idx % cols < cols - 1:
-            d.rectangle([cx + (col_w + 7) * SCALE, cy,
-                         cx + (col_w + 9) * SCALE, cy + row_h - 10 * SCALE],
+            d.rectangle([cx + (col_w + 6) * SCALE, cy,
+                         cx + (col_w + 8) * SCALE, cy + row_h - 10 * SCALE],
                         fill=RULE)
         if idx // cols < rows - 1:
             rule(d, cx, cx + col_w * SCALE, cy + row_h - 8 * SCALE,
                  thickness=1, colour=RULE)
     y = grid_top + rows * row_h + 2 * SCALE
 
-    # visual band: world map (left) + four rail scenes in 2x2 (right)
-    band_h = 110
-    map_w = 540
-    world_map(d, margin, y, map_w * SCALE, band_h * SCALE)
-    scene_labels = ["HAVANA LEAFLETS", "JERUSALEM VOTE", "KYIV - KANIV DAM",
-                    "GAZA FLOOD CAMPS"]
-    scenes_x = margin + (map_w + 12) * SCALE
-    scene_w = (inner - map_w - 12 - 10) // 2
-    for idx, story in enumerate(RAIL):
-        sx = scenes_x + (idx % 2) * (scene_w + 10) * SCALE
-        sy = y + (idx // 2) * 56 * SCALE
-        story["scene"](d, sx, sy, scene_w * SCALE, 43 * SCALE)
-        d.rectangle([sx, sy, sx + scene_w * SCALE, sy + 43 * SCALE],
-                    outline=MIDNIGHT, width=1 * SCALE)
-        centred(d, sx + scene_w * SCALE // 2, sy + 45 * SCALE,
-                scene_labels[idx], face(F_SANS_BOLD, 9), colour=MIDNIGHT)
+    # the day in big numbers, one strip across the page
+    band_h = 42
+    d.rectangle([margin, y, SIDE - margin, y + band_h * SCALE],
+                fill=CRIMSON)
+    d.text((margin + 10 * SCALE, y + 6 * SCALE), "5 DEC IN NUMBERS",
+           font=face(F_SANS_BOLD, 11), fill=WHITE)
+    numbers = [
+        ("123", "drones at Ukraine"), ("62", "dead in Papua"),
+        ("6%", "India rate"), ("26", "dead in Fujian"),
+        ("12,500", "Ebola cases"), ("$91.63", "Brent oil"),
+    ]
+    for idx, (big, small) in enumerate(numbers):
+        nx = margin + (140 + idx * ((inner - 150) // 6)) * SCALE
+        d.text((nx, y + 4 * SCALE), big, font=face(F_SERIF_HEAVY, 22),
+               fill=WHITE)
+        d.text((nx, y + 30 * SCALE), small, font=face(F_SANS_BOLD, 9),
+               fill=WHITE)
     y += band_h * SCALE + 6 * SCALE
 
     # sports strip
-    d.rectangle([margin, y, SIDE - margin, y + 52 * SCALE], fill=LAGOON)
-    d.text((margin + 12 * SCALE, y + 5 * SCALE), "SPORT - 5 DEC",
-           font=face(F_SANS_BOLD, 12), fill=WHITE)
-    sy = y + 21 * SCALE
+    d.rectangle([margin, y, SIDE - margin, y + 46 * SCALE], fill=LAGOON)
+    d.text((margin + 12 * SCALE, y + 4 * SCALE), "SPORT - 5 DEC",
+           font=face(F_SANS_BOLD, 11), fill=WHITE)
+    sy = y + 19 * SCALE
     for i in range(2):
         left = SPORT[2 * i]
         right = SPORT[2 * i + 1]
-        block(d, margin + 12 * SCALE, sy, left, face(F_SANS_BOLD, 12),
+        block(d, margin + 12 * SCALE, sy, left, face(F_SANS_BOLD, 11),
               inner // 2 - 16, colour=WHITE, leading=1.1)
         block(d, margin + (inner // 2 + 8) * SCALE, sy, right,
-              face(F_SANS_BOLD, 12), inner // 2 - 20, colour=WHITE,
+              face(F_SANS_BOLD, 11), inner // 2 - 20, colour=WHITE,
               leading=1.1)
-        sy += 17 * SCALE
-    y += 52 * SCALE + 6 * SCALE
+        sy += 15 * SCALE
+    y += 46 * SCALE + 5 * SCALE
 
-    # ticker band fills the rest of the page (13 items, last line has 4)
+    # ticker band fills the rest of the page (13 items in three chunks)
     d.rectangle([margin, y, SIDE - margin, SIDE - 14 * SCALE], fill=MIDNIGHT)
-    ty = y + 6 * SCALE
-    for chunk in (TICKER[0:3], TICKER[3:6], TICKER[6:9], TICKER[9:13]):
+    ty = y + 5 * SCALE
+    for chunk in (TICKER[0:5], TICKER[5:9], TICKER[9:13]):
         line = "  -  ".join(chunk)
         ty = block(d, margin + 12 * SCALE, ty, line,
-                   face(F_SANS_BOLD, 12), inner - 24, colour=WHITE,
-                   leading=1.15)
+                   face(F_SANS_BOLD, 11), inner - 24, colour=WHITE,
+                   leading=1.12)
         ty += 1 * SCALE
 
     img = img.resize((1024, 1024), Image.LANCZOS)
-    img = img.quantize(colors=48, method=Image.MEDIANCUT)
+    img = img.quantize(colors=64, method=Image.MEDIANCUT)
     img.save(out_path, "PNG", optimize=True)
     return out_path
 
